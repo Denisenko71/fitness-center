@@ -10,23 +10,19 @@ import io.micrometer.core.instrument.simple.SimpleMeterRegistry;
 
 public class Main {
     public static void main(String[] args) {
-        // ... (вывод конфигурации профиля оставляем как было) ...
-        String environment     = System.getProperty("app.environment",     "не задано");
-        String maxParticipants = System.getProperty("app.maxParticipants", "не задано");
-        String debugMode       = System.getProperty("app.debugMode",       "не задано");
+        String configPath = System.getProperty("app.config", "config/dev.properties");
 
         System.out.println("=== Конфигурация приложения ===");
-        System.out.println("Environment     : " + environment);
-        System.out.println("Max participants: " + maxParticipants);
-        System.out.println("Debug mode      : " + debugMode);
+        ApplicationConfig config = new ApplicationConfig(configPath);
+        System.out.println("Environment: " + config.getEnvironment());
+        System.out.println("Max participants: " + config.getMaxParticipants());
         System.out.println();
 
         TrainingRepository repository = new InMemoryTrainingRepository();
-
-        TrainingService service = new TrainingService(repository, new SimpleMeterRegistry());
+        TrainingService service = new TrainingService(repository, new SimpleMeterRegistry(), config);
 
         Trainer trainer = new Trainer(1, "Денисенко Надежда", "Йога");
-        Training yoga = new Training(100, "Утренняя йога", trainer, 2);
+        Training yoga = new Training(100, "Утренняя йога", trainer, 10);
         repository.save(yoga);
 
         Client anna = new Client(1, "Анна");
@@ -35,10 +31,10 @@ public class Main {
 
         service.enrollClient(100, anna);
         service.enrollClient(100, boris);
-        System.out.println("После двух записей: " + service.getTraining(100));
 
         try {
             service.enrollClient(100, viktor);
+            System.out.println("Виктор записан (лимит конфига позволяет)");
         } catch (IllegalStateException e) {
             System.out.println("Ожидаемая ошибка: " + e.getMessage());
         }
