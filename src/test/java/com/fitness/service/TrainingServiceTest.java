@@ -59,16 +59,23 @@ class TrainingServiceTest {
 
     @Test
     void test3_clientCannotEnrollIfPlaceTakenByAnother() {
+        ApplicationConfig strictConfig = new ApplicationConfig("config/test.properties") {
+            @Override
+            public int getMaxParticipants() {
+                return 1;
+            }
+        };
+        TrainingService strictService = new TrainingService(repository, new SimpleMeterRegistry(), strictConfig);
         Client anna = new Client(1, "Анна");
         Client boris = new Client(2, "Борис");
-        service.enrollClient(200, anna);
+        strictService.enrollClient(200, anna);
         IllegalStateException ex = assertThrows(
                 IllegalStateException.class,
-                () -> service.enrollClient(200, boris)
+                () -> strictService.enrollClient(200, boris)
         );
         assertTrue(ex.getMessage().contains("лимит") || ex.getMessage().contains("нет свободных мест"),
                 "Сообщение должно упоминать лимит участников");
-        assertEquals(1, service.getTraining(200).getClients().size(),
+        assertEquals(1, strictService.getTraining(200).getClients().size(),
                 "Борис не должен быть записан, место занято Анной");
     }
 
