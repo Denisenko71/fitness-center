@@ -32,11 +32,23 @@ public class ApplicationConfig {
             throw new IllegalArgumentException("Параметр app.maxParticipants должен быть числом, получено: " + maxStr);
         }
 
-        this.secretToken = props.getProperty("app.secretToken", "default-token");
+        String sysSecret = System.getProperty("app.secretToken");
+        if (sysSecret != null && !sysSecret.isEmpty()) {
+            this.secretToken = sysSecret;
+        } else {
+            this.secretToken = props.getProperty("app.secretToken", "default-token");
+        }
     }
 
-    public String getEnvironment() { return environment; }
-    public int getMaxParticipants() { return maxParticipants; }
-    public String getSecretToken() { return secretToken; }
-}
+    public String getEnvironment() {
+        return environment;
+    }
 
+    public int getMaxParticipants() {
+        return maxParticipants;
+    }
+
+    public String getSecretToken() {
+        return secretToken;
+    }
+}

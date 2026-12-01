@@ -31,8 +31,10 @@ pipeline {
 
         stage('Config Check') {
             steps {
-                echo "Проверка конфигурации для окружения: ${params.APP_ENV}"
-                bat "mvn exec:java \"-Dapp.config=config/${params.APP_ENV}.properties\" -Dexec.mainClass=com.fitness.Main"
+                withCredentials([string(credentialsId: 'fitness-secret-token', variable: 'APP_SECRET')]) {
+                    echo "Проверка конфигурации для окружения: ${params.APP_ENV}"
+                    bat "mvn exec:java \"-Dapp.config=config/${params.APP_ENV}.properties\" -Dapp.secretToken=%APP_SECRET% -Dexec.mainClass=com.fitness.Main"
+                }
             }
         }
 

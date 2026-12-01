@@ -16,6 +16,7 @@ public class Main {
         ApplicationConfig config = new ApplicationConfig(configPath);
         System.out.println("Environment: " + config.getEnvironment());
         System.out.println("Max participants: " + config.getMaxParticipants());
+        System.out.println("Secret Token: " + config.getSecretToken()); // Вывод секрета
         System.out.println();
 
         TrainingRepository repository = new InMemoryTrainingRepository();
@@ -42,4 +43,3 @@ public class Main {
         System.out.println("Итог: " + service.getTraining(100));
     }
 }
-
