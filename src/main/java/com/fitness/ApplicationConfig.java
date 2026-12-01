@@ -52,3 +52,4 @@ public class ApplicationConfig {
         return secretToken;
     }
 }
+

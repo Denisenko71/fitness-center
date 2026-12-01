@@ -43,3 +43,5 @@ public class Main {
         System.out.println("Итог: " + service.getTraining(100));
     }
 }
+
+
