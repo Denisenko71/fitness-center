@@ -19,11 +19,18 @@ class TrainingServiceTest {
 
     @BeforeEach
     void setUp() {
-        ApplicationConfig testConfig = new ApplicationConfig("config/test.properties");
+        ApplicationConfig testConfig = new ApplicationConfig("config/test.properties") {
+            @Override
+            public int getMaxParticipants() {
+                return 1;
+            }
+        };
+
         repository = new InMemoryTrainingRepository();
         service = new TrainingService(repository, new SimpleMeterRegistry(), testConfig);
 
         Trainer trainer = new Trainer(1, "Денисенко Надежда", "Йога");
+
         Training yoga = new Training(100, "Утренняя йога", trainer, 2);
         repository.save(yoga);
 
@@ -34,7 +41,7 @@ class TrainingServiceTest {
     @Test
     void test1_clientSuccessfullyEnrolled() {
         Client anna = new Client(1, "Анна");
-        service.enrollClient(100, anna); // тренировка 100, лимит 1
+        service.enrollClient(100, anna);
         Training result = service.getTraining(100);
         assertEquals(1, result.getClients().size());
         assertEquals("Анна", result.getClients().get(0).getName());
@@ -43,19 +50,27 @@ class TrainingServiceTest {
     @Test
     void test2_clientCannotEnrollTwice() {
         Client anna = new Client(1, "Анна");
-        service.enrollClient(100, anna);
+        service.enrollClient(100, anna); // первый раз
+
         assertThrows(IllegalStateException.class, () -> service.enrollClient(100, anna));
-        assertEquals(1, service.getTraining(100).getClients().size());
+
+        assertEquals(1, service.getTraining(100).getClients().size(),
+                "Клиент не должен дублироваться в списке");
     }
 
     @Test
     void test3_clientCannotEnrollIfPlaceTakenByAnother() {
         Client anna = new Client(1, "Анна");
         Client boris = new Client(2, "Борис");
+
         service.enrollClient(100, anna);
+
         assertThrows(IllegalStateException.class, () -> service.enrollClient(100, boris));
-        assertEquals(1, service.getTraining(100).getClients().size());
-        assertEquals("Анна", service.getTraining(100).getClients().get(0).getName());
+
+        assertEquals(1, service.getTraining(100).getClients().size(),
+                "Борис не должен быть записан, место занято Анной");
+        assertEquals("Анна", service.getTraining(100).getClients().get(0).getName(),
+                "В списке должна остаться только Анна");
     }
 
     @Test
@@ -64,6 +79,5 @@ class TrainingServiceTest {
         assertThrows(IllegalArgumentException.class, () -> service.enrollClient(999, anna));
     }
 }
-
 
 
