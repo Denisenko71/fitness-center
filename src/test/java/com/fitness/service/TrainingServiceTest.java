@@ -36,25 +36,31 @@ class TrainingServiceTest {
     @Test
     void test1_clientSuccessfullyEnrolled() {
         Client anna = new Client(1, "Анна");
+
         service.enrollClient(100, anna);
 
         Training result = service.getTraining(100);
-        assertEquals(1, result.getClients().size(), "После записи одного клиента в списке должен быть 1 человек");
-        assertEquals("Анна", result.getClients().get(0).getName(), "Записан должен быть именно клиент Анна");
+        assertEquals(1, result.getClients().size(),
+                "После записи одного клиента в списке должен быть 1 человек");
+        assertEquals("Анна", result.getClients().get(0).getName(),
+                "Записан должен быть именно клиент Анна");
     }
 
     @Test
     void test2_clientCannotEnrollTwice() {
         Client anna = new Client(1, "Анна");
-        service.enrollClient(100, anna);
+
+        service.enrollClient(200, anna);
 
         IllegalStateException ex = assertThrows(
                 IllegalStateException.class,
-                () -> service.enrollClient(100, anna)
+                () -> service.enrollClient(200, anna)
         );
 
-        assertTrue(ex.getMessage().contains("уже записан"), "Сообщение должно говорить, что клиент уже записан");
-        assertEquals(1, service.getTraining(100).getClients().size(), "Клиент не должен дублироваться в списке");
+        assertTrue(ex.getMessage().contains("уже записан"),
+                "Сообщение должно говорить, что клиент уже записан");
+        assertEquals(1, service.getTraining(200).getClients().size(),
+                "Клиент не должен дублироваться в списке");
     }
 
     @Test
@@ -69,9 +75,12 @@ class TrainingServiceTest {
                 () -> service.enrollClient(200, boris)
         );
 
-        assertTrue(ex.getMessage().contains("лимит"), "Сообщение должно упоминать лимит участников");
-        assertEquals(1, service.getTraining(200).getClients().size(), "Борис не должен быть записан, место занято Анной");
-        assertEquals("Анна", service.getTraining(200).getClients().get(0).getName(), "В списке должна остаться только Анна");
+        assertTrue(ex.getMessage().contains("лимит"),
+                "Сообщение должно упоминать лимит участников");
+        assertEquals(1, service.getTraining(200).getClients().size(),
+                "Борис не должен быть записан, место занято Анной");
+        assertEquals("Анна", service.getTraining(200).getClients().get(0).getName(),
+                "В списке должна остаться только Анна");
     }
 
     @Test
@@ -83,7 +92,11 @@ class TrainingServiceTest {
                 () -> service.enrollClient(999, anna)
         );
 
-        assertTrue(ex.getMessage().contains("не найдена") || ex.getMessage().contains("не существует"),
+        assertTrue(ex.getMessage().contains("не найдена")
+                        || ex.getMessage().contains("не существует"),
                 "Сообщение должно говорить, что тренировка не найдена");
     }
 }
+
+
+
