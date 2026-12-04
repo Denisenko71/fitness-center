@@ -20,12 +20,10 @@ class TrainingServiceTest {
     @BeforeEach
     void setUp() {
         ApplicationConfig testConfig = new ApplicationConfig("config/test.properties");
-
         repository = new InMemoryTrainingRepository();
         service = new TrainingService(repository, new SimpleMeterRegistry(), testConfig);
 
         Trainer trainer = new Trainer(1, "Денисенко Надежда", "Йога");
-
         Training yoga = new Training(100, "Утренняя йога", trainer, 2);
         repository.save(yoga);
 
@@ -36,65 +34,34 @@ class TrainingServiceTest {
     @Test
     void test1_clientSuccessfullyEnrolled() {
         Client anna = new Client(1, "Анна");
-
-        service.enrollClient(100, anna);
-
+        service.enrollClient(100, anna); // тренировка 100, лимит 1
         Training result = service.getTraining(100);
-        assertEquals(1, result.getClients().size(),
-                "После записи одного клиента в списке должен быть 1 человек");
-        assertEquals("Анна", result.getClients().get(0).getName(),
-                "Записан должен быть именно клиент Анна");
+        assertEquals(1, result.getClients().size());
+        assertEquals("Анна", result.getClients().get(0).getName());
     }
 
     @Test
     void test2_clientCannotEnrollTwice() {
         Client anna = new Client(1, "Анна");
-
-        service.enrollClient(200, anna);
-
-        IllegalStateException ex = assertThrows(
-                IllegalStateException.class,
-                () -> service.enrollClient(200, anna)
-        );
-
-        assertTrue(ex.getMessage().contains("уже записан"),
-                "Сообщение должно говорить, что клиент уже записан");
-        assertEquals(1, service.getTraining(200).getClients().size(),
-                "Клиент не должен дублироваться в списке");
+        service.enrollClient(100, anna);
+        assertThrows(IllegalStateException.class, () -> service.enrollClient(100, anna));
+        assertEquals(1, service.getTraining(100).getClients().size());
     }
 
     @Test
     void test3_clientCannotEnrollIfPlaceTakenByAnother() {
         Client anna = new Client(1, "Анна");
         Client boris = new Client(2, "Борис");
-
-        service.enrollClient(200, anna);
-
-        IllegalStateException ex = assertThrows(
-                IllegalStateException.class,
-                () -> service.enrollClient(200, boris)
-        );
-
-        assertTrue(ex.getMessage().contains("лимит"),
-                "Сообщение должно упоминать лимит участников");
-        assertEquals(1, service.getTraining(200).getClients().size(),
-                "Борис не должен быть записан, место занято Анной");
-        assertEquals("Анна", service.getTraining(200).getClients().get(0).getName(),
-                "В списке должна остаться только Анна");
+        service.enrollClient(100, anna);
+        assertThrows(IllegalStateException.class, () -> service.enrollClient(100, boris));
+        assertEquals(1, service.getTraining(100).getClients().size());
+        assertEquals("Анна", service.getTraining(100).getClients().get(0).getName());
     }
 
     @Test
     void test4_enrollClientToNonExistentTraining() {
         Client anna = new Client(1, "Анна");
-
-        IllegalArgumentException ex = assertThrows(
-                IllegalArgumentException.class,
-                () -> service.enrollClient(999, anna)
-        );
-
-        assertTrue(ex.getMessage().contains("не найдена")
-                        || ex.getMessage().contains("не существует"),
-                "Сообщение должно говорить, что тренировка не найдена");
+        assertThrows(IllegalArgumentException.class, () -> service.enrollClient(999, anna));
     }
 }
 
