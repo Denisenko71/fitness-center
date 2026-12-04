@@ -35,11 +35,10 @@ public class TrainingService {
         }
 
         if (training.getClients().size() >= config.getMaxParticipants()) {
-            logger.warn("Не удалось записать клиента {}: на тренировке {} нет свободных мест (лимит из конфига: {})",
-                    client.getName(), trainingId, config.getMaxParticipants());
+            logger.warn("Не удалось записать клиента {}: нет свободных мест (лимит {})",
+                    client.getName(), config.getMaxParticipants());
             enrollErrorCounter.increment();
-            throw new IllegalStateException(
-                    "Нельзя записать: достигнут лимит участников (" + config.getMaxParticipants() + ")");
+            throw new IllegalStateException("Нельзя записать: достигнут лимит участников");
         }
 
         boolean alreadyEnrolled = training.getClients().stream()
@@ -59,4 +58,5 @@ public class TrainingService {
         return repository.findById(id);
     }
 }
+
 
