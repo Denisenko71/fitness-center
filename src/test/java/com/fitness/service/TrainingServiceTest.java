@@ -67,7 +67,7 @@ class TrainingServiceTest {
 
         assertThrows(IllegalStateException.class, () -> service.enrollClient(100, boris));
 
-        assertEquals(1, service.getTraining(100).getClients().size(),
+        assertEquals(999, service.getTraining(100).getClients().size(),
                 "Борис не должен быть записан, место занято Анной");
         assertEquals("Анна", service.getTraining(100).getClients().get(0).getName(),
                 "В списке должна остаться только Анна");
